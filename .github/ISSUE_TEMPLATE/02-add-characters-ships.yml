@@ -1,0 +1,54 @@
+name: Add Characters or Ships
+description: Add characters or relationships to an existing fandom in Ensemble
+title: "[Cast/Ship] "
+labels: ["wrangling-request", "characters"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request missing characters or relationships/ships for a fandom already in Ensemble.
+
+  - type: input
+    id: parent_fandom
+    attributes:
+      label: Existing Parent Fandom Name
+      description: Enter the exact canonical fandom name.
+      placeholder: "Honkai: Star Rail (Video Game)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: source_urls
+    attributes:
+      label: Official Wiki or Character Page URL(s)
+      description: Public HTTPS link(s) verifying each character or name spelling.
+      placeholder: |
+        https://honkai-star-rail.fandom.com/wiki/Caelus
+    validations:
+      required: true
+
+  - type: textarea
+    id: characters
+    attributes:
+      label: Characters to Add (Optional)
+      description: One character per line. Include aliases or alternate spellings in parentheses if helpful.
+      placeholder: |
+        Caelus (Honkai: Star Rail) (alias: Trailblazer)
+
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Relationships / Ships to Add (Optional)
+      description: Use `/` for romantic ships and `&` for platonic relationships, one per line.
+      placeholder: |
+        Aventurine/Dr. Ratio (Honkai: Star Rail)
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: Every name matches the official wiki, creator source, or AO3 canonical tag.
+          required: true
+        - label: Public HTTPS source URL(s) are included above.
+          required: true

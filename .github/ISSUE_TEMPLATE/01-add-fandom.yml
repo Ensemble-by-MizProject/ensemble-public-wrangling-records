@@ -1,0 +1,60 @@
+name: Add a Fandom
+description: Request a new fandom (and optionally its starter characters and ships)
+title: "[Fandom] "
+labels: ["wrangling-request", "fandom"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a new fandom for Ensemble's autocomplete index. No coding or JSON editing needed.
+
+        **Tip:** Include at least one public official wiki, publisher site, or canonical AO3 tag URL so maintainers can verify spelling quickly.
+
+  - type: textarea
+    id: fandoms
+    attributes:
+      label: Canonical Fandom Name(s)
+      description: One fandom per line. Use AO3 canonical naming when available.
+      placeholder: |
+        Honkai: Star Rail (Video Game)
+    validations:
+      required: true
+
+  - type: textarea
+    id: source_urls
+    attributes:
+      label: Official Wiki or Source URL(s)
+      description: Public HTTPS link(s) to Wiki.gg, Fandom, creator/publisher site, or AO3 canonical tag page.
+      placeholder: |
+        https://honkai-star-rail.fandom.com/wiki/Honkai:_Star_Rail_Wiki
+        https://archiveofourown.org/tags/Honkai:%20Star%20Rail%20(Video%20Game)
+    validations:
+      required: true
+
+  - type: textarea
+    id: characters
+    attributes:
+      label: Starter Characters (Optional)
+      description: One character per line. Add aliases in parentheses if helpful.
+      placeholder: |
+        Caelus (Honkai: Star Rail)
+        Stelle (Honkai: Star Rail)
+
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Starter Relationships / Ships (Optional)
+      description: Use `/` for romantic and `&` for platonic, one per line.
+      placeholder: |
+        Aventurine/Dr. Ratio (Honkai: Star Rail)
+        Caelus & March 7th & Dan Heng
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: Spelling matches the official wiki, creator source, or AO3 canonical tag.
+          required: true
+        - label: Public HTTPS source URL(s) are included above.
+          required: true

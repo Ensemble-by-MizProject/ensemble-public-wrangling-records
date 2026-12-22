@@ -26,4 +26,10 @@ python3 scripts/build_wrangling_index.py --records-dir records --output-dir dist
 
 ## Requesting New Tags
 
-Open a **Wrangling Tag Request** issue on GitHub and include public HTTPS links to the official wiki (Wiki.gg, Fandom, publisher/creator site) or canonical AO3 tag pages so maintainers can verify spelling before publishing the next tagged release.
+No coding needed! Open **Issues -> New issue** and choose one of our 3 quick submission forms:
+
+- **Add a Fandom** (with optional starter characters and ships)
+- **Add Characters or Ships** (for an existing fandom)
+- **Add Tags or Fix Entry** (freeform tags, aliases, or spelling corrections)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) if you prefer submitting a JSON pull request directly.

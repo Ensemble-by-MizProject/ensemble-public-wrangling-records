@@ -1,0 +1,29 @@
+name: Validate Wrangling Records
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: JSON-Only Schema & Sharding Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run builder unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate records strictly (JSON-only)
+        run: python3 scripts/build_wrangling_index.py --records-dir records --output-dir dist --strict-only

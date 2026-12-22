@@ -1,0 +1,34 @@
+name: Add Tags or Fix Entry
+description: Request additional/freeform tags, aliases, or typo fixes
+title: "[Tag/Fix] "
+labels: ["wrangling-request", "tags"]
+body:
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request Type
+      options:
+        - Add Additional / Freeform Tag(s)
+        - Add Alias to Existing Tag
+        - Fix Typo or Canonical Spelling
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Tag(s) or Correction Details
+      description: One tag per line, or describe the old name and the corrected canonical name.
+      placeholder: |
+        Slow Burn
+        Found Family
+    validations:
+      required: true
+
+  - type: textarea
+    id: source_urls
+    attributes:
+      label: Reference or AO3 Tag URL (Optional)
+      description: Recommended for spelling fixes and alias merges.
+      placeholder: |
+        https://archiveofourown.org/tags/Slow%20Burn

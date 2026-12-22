@@ -1,0 +1,103 @@
+name: Release Wrangling Records
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Strict SemVer release tag (for example: v1.0.0)"
+        required: true
+        type: string
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    name: Build Sharded JSON Index & Publish Release Assets
+    runs-on: ubuntu-24.04
+    environment: wrangling-release
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate release tag format
+        id: tag
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "release" ]; then
+            TAG="${RELEASE_TAG}"
+          else
+            TAG="${INPUT_TAG}"
+          fi
+          if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag '${TAG}' must match strict SemVer format v<major>.<minor>.<patch>."
+            exit 1
+          fi
+          echo "name=${TAG}" >> "${GITHUB_OUTPUT}"
+
+      - name: Run builder unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build balanced JSON shards and manifest
+        env:
+          TAG_NAME: ${{ steps.tag.outputs.name }}
+          COMMIT_SHA: ${{ github.sha }}
+          REPO_NAME: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 scripts/build_wrangling_index.py \
+            --records-dir records \
+            --output-dir dist \
+            --repository "${REPO_NAME}" \
+            --release-tag "${TAG_NAME}" \
+            --commit-sha "${COMMIT_SHA}"
+
+          # Verify strictly that only .json release assets exist in dist/.
+          for f in dist/*; do
+            if [[ "${f}" != *.json ]]; then
+              echo "::error::Non-JSON artifact found in dist/: ${f}"
+              exit 1
+            fi
+          done
+
+      - name: Create annotated tag and upload JSON assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.tag.outputs.name }}
+          COMMIT_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            if ! git ls-remote --tags origin "refs/tags/${TAG_NAME}" | grep -q "${TAG_NAME}"; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git tag -a "${TAG_NAME}" "${COMMIT_SHA}" -m "Ensemble wrangling records ${TAG_NAME}"
+              git push origin "refs/tags/${TAG_NAME}"
+            fi
+            if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+              gh release upload "${TAG_NAME}" dist/manifest.json dist/wrangling-*.json --clobber
+            else
+              gh release create "${TAG_NAME}" dist/manifest.json dist/wrangling-*.json \
+                --title "Wrangling Records ${TAG_NAME}" \
+                --notes "Validated JSON-only sharded wrangling index for Ensemble autocomplete (${TAG_NAME})."
+            fi
+          else
+            gh release upload "${TAG_NAME}" dist/manifest.json dist/wrangling-*.json --clobber
+          fi
